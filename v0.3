@@ -1,0 +1,1924 @@
+# GBOX v0.3
+
+import random
+import time
+
+
+
+# ==========================================
+# DATASTORES
+# ==========================================
+
+datastoreusername = []
+datastorepassword = []
+datastoreScore = []
+datastoreCurrency = []
+datastoreBio = []
+
+# Marketplace Data
+datastoreExpMultiplier = []
+datastoreCurrencyMultiplier = []
+datastoreExtraLives = []
+
+# Achievements
+datastoreAchievements = []
+
+loginindex = -1
+
+
+# ==========================================
+# LOCAL PLAYER STATS
+# ==========================================
+
+isloggedin = False
+
+username = ""
+password = ""
+
+Currency = 0
+Bio = "Empty"
+Score = 0
+Rank = 1
+
+# Marketplace Items
+ExpMultiplier = 1
+CurrencyMultiplier = 1
+ExtraLives = 0
+
+# Achievements
+WalkingSimulatorisFinish = False
+
+
+# ==========================================
+# ACCOUNT SAVE / LOAD SYSTEM
+# ==========================================
+
+def SaveData():
+    if loginindex == -1:
+        return
+
+    datastoreusername[loginindex] = username
+    datastorepassword[loginindex] = password
+    datastoreScore[loginindex] = Score
+    datastoreCurrency[loginindex] = Currency
+    datastoreBio[loginindex] = Bio
+
+    datastoreExpMultiplier[loginindex] = ExpMultiplier
+    datastoreCurrencyMultiplier[loginindex] = CurrencyMultiplier
+    datastoreExtraLives[loginindex] = ExtraLives
+
+    datastoreAchievements[loginindex] = WalkingSimulatorisFinish
+
+
+def LoadAccount(index):
+    global loginindex, username, password
+    global Score, Currency, Bio, Rank
+    global ExpMultiplier, CurrencyMultiplier, ExtraLives
+    global WalkingSimulatorisFinish, isloggedin
+
+    loginindex = index
+
+    username = datastoreusername[index]
+    password = datastorepassword[index]
+
+    Score = datastoreScore[index]
+    Currency = datastoreCurrency[index]
+    Bio = datastoreBio[index]
+
+    ExpMultiplier = datastoreExpMultiplier[index]
+    CurrencyMultiplier = datastoreCurrencyMultiplier[index]
+    ExtraLives = datastoreExtraLives[index]
+
+    WalkingSimulatorisFinish = datastoreAchievements[index]
+
+    Rank = (Score // 100) + 1
+
+    isloggedin = True
+
+
+def ResetSession():
+    global loginindex, username, password
+    global Score, Currency, Bio, Rank
+    global ExpMultiplier, CurrencyMultiplier, ExtraLives
+    global WalkingSimulatorisFinish, isloggedin
+
+    loginindex = -1
+
+    username = ""
+    password = ""
+
+    Score = 0
+    Currency = 0
+    Bio = "Empty"
+    Rank = 1
+
+    ExpMultiplier = 1
+    CurrencyMultiplier = 1
+    ExtraLives = 0
+
+    WalkingSimulatorisFinish = False
+
+    isloggedin = False
+
+
+# ==========================================
+# MAIN MENU
+# ==========================================
+
+def Mainmenu():
+    global isloggedin, username, password
+    global Currency, Bio, Score, Rank
+    global CurrencyMultiplier, ExpMultiplier, ExtraLives
+
+    while isloggedin == True:
+
+        Rank = round(Score // 100) + 1
+
+        heading()
+        print("😃Hello! " + username)
+        print("🏆Rank: " + str(Rank))
+        heading()
+
+        print("1.  View Profile👨‍🏫")
+        print("2.  Check Games🎮")
+        print("3.  Marketplace🛒")
+        print("4.  Settings🔧")
+        print("5.  Logout")
+
+        heading()
+
+        mainmenuinput = input("❔Your Choice: ")
+
+        if mainmenuinput == "1":
+            profile()
+
+        elif mainmenuinput == "2":
+            CheckGames()
+
+        elif mainmenuinput == "3":
+            Marketplace()
+
+        elif mainmenuinput == "4":
+            Settings()
+
+        elif mainmenuinput == "5":
+
+            SaveData()
+            ResetSession()
+
+            print("Logged out successfully!")
+            break
+
+
+# ==========================================
+# PROFILE
+# ==========================================
+
+def profile():
+    global username, Bio, Score, Rank
+
+    while True:
+
+        Rank = round((Score // 100) + 1)
+
+        heading()
+        print("😀Name: " + username)
+        print("🏆Rank: " + str(Rank))
+        print("🥇Score: " + str(round(Score)))
+        print("💰Gbucks: " + str(round(Currency)))
+        print("📝Bio: " + Bio)
+
+        heading()
+
+        print("1. Change Name")
+        print("2. Change Bio")
+        print("3. Return to Home")
+
+        heading()
+
+        profileinput = input("❔Your Choice: ")
+
+        if profileinput == "1":
+
+            changename = input("Edit your name: ").strip()
+
+            if any(
+                existing.lower() == changename.lower()
+                for i, existing in enumerate(datastoreusername)
+                if i != loginindex
+            ):
+                print("🔴Username already taken!🔴")
+
+            elif len(changename) >= 6:
+
+                username = changename
+                SaveData()
+
+                print("Successfully changed your name to " + username)
+
+            else:
+                print("🔴Name should have at least 6 or more characters!🔴")
+
+        elif profileinput == "2":
+
+            changebio = input("Edit your bio: ")
+
+            Bio = changebio
+            SaveData()
+
+            print("Successfully changed your bio to " + Bio)
+
+        elif profileinput == "3":
+            SaveData()
+            break
+
+
+# ==========================================
+# GAME SELECTION
+# ==========================================
+
+def CheckGames():
+
+    heading()
+    print("Choose a game genre")
+    heading()
+
+    print("1. Mind Games🧠")
+    print("2. 👦Player vs Ai🤖")
+    print("3. RPG Game🚶‍♂️")
+    print("4. RNG Game🎰🎲")
+    print("5. Back to main menu")
+
+    heading()
+
+    checkgameschoice = input("❔Your Choice: ")
+
+    if checkgameschoice == "1":
+        Mind_Games()
+
+    elif checkgameschoice == "2":
+        PlayervsAI()
+
+    elif checkgameschoice == "3":
+        AdventureGame()
+
+    elif checkgameschoice == "4":
+        RNGGame()
+
+    elif checkgameschoice == "5":
+        return
+
+    else:
+        print("🔴Invalid Response!🔴")
+
+
+# ==========================================
+# MARKETPLACE
+# ==========================================
+
+def Marketplace():
+    global ExpMultiplier, CurrencyMultiplier
+    global Currency, ExtraLives
+
+    while True:
+
+        heading()
+        print("Welcome to marketplace!")
+        print("Your GBucks: " + str(Currency))
+
+        heading()
+
+        print("1. Exp Multiplier")
+        print("2. Cash Multiplier")
+        print("3. Extra Lives")
+        print("4. Return to Main menu")
+
+        marketplaceinput = input("❔Your Choice: ")
+
+        # EXP MULTIPLIER
+        if marketplaceinput == "1":
+
+            price = 250 * ExpMultiplier
+            nextexpmultiplier = ExpMultiplier + 0.5
+
+            print("Your Multiplier is Currently " + str(ExpMultiplier) + "x")
+            print("Upgrade your Multiplier to " + str(nextexpmultiplier) + "x")
+            print("Price: " + str(price))
+
+            print("1. Upgrade now")
+            print("2. Cancel")
+
+            choice = input("❔Your Choice: ")
+
+            if choice == "1":
+
+                if Currency >= price:
+
+                    Currency -= price
+                    ExpMultiplier = nextexpmultiplier
+
+                    SaveData()
+
+                    print("EXP Multiplier successfully upgraded!")
+
+                else:
+                    print("🔴You don't have enough GBucks!🔴")
+
+            elif choice == "2":
+                continue
+
+            else:
+                print("🔴Invalid Choice!🔴")
+
+        # CASH MULTIPLIER
+        elif marketplaceinput == "2":
+
+            price = 250 * CurrencyMultiplier
+            nextcashmultiplier = CurrencyMultiplier + 0.5
+
+            print("Your Multiplier is Currently " + str(CurrencyMultiplier) + "x")
+            print("Upgrade your Multiplier to " + str(nextcashmultiplier) + "x")
+            print("Price: " + str(price))
+
+            print("1. Upgrade now")
+            print("2. Cancel")
+
+            choice = input("❔Your Choice: ")
+
+            if choice == "1":
+
+                if Currency >= price:
+
+                    Currency -= price
+                    CurrencyMultiplier = nextcashmultiplier
+
+                    SaveData()
+
+                    print("Cash Multiplier successfully upgraded!")
+
+                else:
+                    print("🔴You don't have enough GBucks!🔴")
+
+            elif choice == "2":
+                continue
+
+            else:
+                print("🔴Invalid Choice!🔴")
+
+        # EXTRA LIVES
+        elif marketplaceinput == "3":
+
+            price = 250
+
+            print("💖Current Extra Lives: " + str(ExtraLives))
+            print("Upgrade: +1 Extra Life")
+            print("Price: " + str(price))
+
+            print("1. Purchase")
+            print("2. Cancel")
+
+            choice = input("❔Your Choice: ")
+
+            if choice == "1":
+
+                if Currency >= price:
+
+                    Currency -= price
+                    ExtraLives += 1
+
+                    SaveData()
+
+                    print("💖Extra Life successfully purchased!")
+
+                else:
+                    print("🔴You don't have enough GBucks!🔴")
+
+            elif choice == "2":
+                continue
+
+            else:
+                print("🔴Invalid Choice!🔴")
+
+        elif marketplaceinput == "4":
+            SaveData()
+            break
+
+        else:
+            print("🔴Invalid Choice!🔴")
+
+
+# ==========================================
+# SETTINGS
+# ==========================================
+
+def Settings():
+    global isloggedin, username, password
+    global Currency, Bio, Score, Rank
+    global CurrencyMultiplier, ExpMultiplier, ExtraLives
+
+    heading()
+    print("Settings")
+
+    print("1. Change Password")
+    print("2. Delete Account")
+    print("3. Exit")
+
+    settingsinput = input("❔Your Choice: ")
+
+    if settingsinput == "1":
+
+        while True:
+
+            Confirmpass = input("🔴Please Type your Current Password🔴: ")
+
+            if Confirmpass == password:
+
+                changepassword = input("Type your new password: ")
+
+                if len(changepassword) >= 6:
+
+                    password = changepassword
+                    SaveData()
+
+                    print("Successfully Changed your password!")
+                    break
+
+                else:
+                    print("🔴Password must contain 6 characters!🔴")
+
+            else:
+                print("🔴Incorrect Password🔴")
+
+    elif settingsinput == "2":
+
+        while True:
+
+            accountdeletionconfirm = input(
+                "🔴 ARE YOU SURE YOU WANT TO DELETE YOUR ACCOUNT (N/Y): "
+            ).lower()
+
+            if accountdeletionconfirm == "y":
+
+                accountdeletionpassword = input(
+                    "Please Enter your current password to delete your account: "
+                )
+
+                if accountdeletionpassword == password:
+
+                    print("🔴Account Deleting. . . Goodbye!🔴")
+
+                    datastoreusername.pop(loginindex)
+                    datastorepassword.pop(loginindex)
+                    datastoreScore.pop(loginindex)
+                    datastoreCurrency.pop(loginindex)
+                    datastoreBio.pop(loginindex)
+
+                    datastoreExpMultiplier.pop(loginindex)
+                    datastoreCurrencyMultiplier.pop(loginindex)
+                    datastoreExtraLives.pop(loginindex)
+
+                    datastoreAchievements.pop(loginindex)
+
+                    ResetSession()
+                    Register()
+                    break
+
+                else:
+                    print("🔴Incorrect Password🔴")
+
+            else:
+                break
+
+
+
+def Mind_Games():
+
+    heading()
+
+    print(
+        "Challenge your brain with a collection of fun and engaging games "
+        "\ndesigned to test your intelligence, memory, logic, and problem-solving skills."
+    )
+
+    heading()
+
+    print("1. Guess the number🔢")
+    print("2. Math Quiz Game➕")
+    print("3. Word Scramble🔠")
+    print("4. Hangman🔠")
+    print("5. Return to Game Selection")
+
+    while True:
+
+        mindgamesinput = input("❔Your Choice: ")
+
+        if mindgamesinput == "1":
+            number_guess()
+            break
+        elif mindgamesinput == "2":
+            math_quiz()
+            break
+        elif mindgamesinput == "3":
+            word_scramble()
+            break
+        elif mindgamesinput == "4":
+            Hangman()
+            break
+        elif mindgamesinput == "5":
+            CheckGames()
+            break
+        else:
+            print("🔴Invalid Choice!🔴")
+
+
+# ==========================================
+# PLAYER VS AI
+# ==========================================
+
+def PlayervsAI():
+
+    heading()
+
+    print(
+        "Challenge the AI in different games and test your skills against a computer-controlled opponent."
+        "\nMake your moves, develop your strategy, and see if you can win!"
+    )
+
+    heading()
+
+    print("1. Rock Paper Scissors ✂📄")
+    print("2. Return to Game Selection")
+
+    while True:
+
+        PlayervsAIInput = input("❔Your Choice: ")
+
+        if PlayervsAIInput == "1":
+            rock_paper_scissors()
+            break
+
+        elif PlayervsAIInput == "2":
+            break
+
+        else:
+            print("🔴Invalid Choice!🔴")
+
+# ==========================================
+# ADVENTURE GAMES
+# ==========================================
+
+def AdventureGame():
+
+    global WalkingSimulatorisFinish
+
+    heading()
+
+    print(
+        "Embark on an exciting adventure filled with challenges, exploration, and unexpected encounters."
+        "\nExplore different areas, defeat enemies, and complete quests to earn rewards and progress through your journey!"
+    )
+
+    heading()
+
+    walkingsimulatorcompletion = ""
+
+    if WalkingSimulatorisFinish == True:
+        walkingsimulatorcompletion = " (Game Completed 🏆)"
+
+    print("1. Walking Simulator" + walkingsimulatorcompletion)
+    print("2. Return to Game Selection")
+
+    while True:
+
+        AdventureGameInput = input("❔Your Choice: ")
+
+        if AdventureGameInput == "1":
+            Walking_AroundGame()
+            SaveData()
+            break
+
+        elif AdventureGameInput == "2":
+            break
+
+        else:
+            print("🔴Invalid Choice!🔴")
+
+
+
+def RNGGame():
+    if Currency <= 0:
+        print("🔴You don't have enough GBucks to Play RNG Games!🔴")
+        return
+    heading()
+
+    print(
+        "Test your luck with random outcomes and unpredictable results."
+        "\nTake your chances, make your choices, and see whether fortune is on your side!"
+    )
+
+    heading()
+
+
+    print("1. KVGambling")
+    print("2. Coin Flip")
+    print("3. Return to Game Selection")
+
+    while True:
+
+        choice = input("❔Your Choice: ")
+
+        if choice == "1":
+            KenVen_gambling()
+            break
+
+        elif choice == "2":
+            Coin_Flip()
+            break
+        elif choice == "3":
+            return
+        else:
+            print("🔴Invalid Choice!🔴")
+
+
+
+
+
+# ==========================================
+# Mind Games Programs
+# ==========================================
+
+def math_quiz():
+
+    global Score, Currency
+
+    def addition():
+
+        global Score, Currency
+
+        score = 0
+        numberofcorrects = 0
+
+        for i in range(5):
+
+            a = random.randint(1, 100)
+            b = random.randint(1, 100)
+
+            while True:
+
+                try:
+                    answer = int(input(f"{a} + {b} = "))
+                    break
+
+                except ValueError:
+                    print("🔴Type only Numbers!🔴")
+
+            if answer == a + b:
+                print("Correct!")
+                score += 25
+                numberofcorrects += 1
+
+            else:
+                print("🔴Wrong!🔴")
+
+        finalscore = score * ExpMultiplier
+        Score += finalscore
+
+        finalcurrency = score * CurrencyMultiplier
+        Currency += finalcurrency
+
+        SaveData()
+
+        print("Final Score:", numberofcorrects, "/ 5")
+        print("You Earned: " + str(finalscore) + " Rank")
+        print("You Earned: " + str(finalcurrency) + " Cash")
+
+        mathquizinput = input("Would You Like to Try again? (y/n): ").lower()
+
+        if mathquizinput == "y":
+            addition()
+
+    def subtraction():
+
+        global Score, Currency
+
+        score = 0
+        numberofcorrects = 0
+
+        for i in range(5):
+
+            a = random.randint(1, 100)
+            b = random.randint(1, 100)
+
+            while True:
+
+                try:
+                    answer = int(input(f"{a} - {b} = "))
+                    break
+
+                except ValueError:
+                    print("Type only Numbers!")
+
+            if answer == a - b:
+                print("Correct!")
+                score += 25
+                numberofcorrects += 1
+
+            else:
+                print("🔴Wrong!🔴")
+
+        finalscore = score * ExpMultiplier
+        Score += finalscore
+
+        finalcurrency = score * CurrencyMultiplier
+        Currency += finalcurrency
+
+        SaveData()
+
+        print("Final Score:", numberofcorrects, "/ 5")
+        print("You Earned: " + str(finalscore) + " Rank")
+        print("You Earned: " + str(finalcurrency) + " Cash")
+
+        mathquizinput = input("Would You Like to Try again? (y/n): ").lower()
+
+        if mathquizinput == "y":
+            subtraction()
+
+    def Multiplication():
+
+        global Score, Currency
+
+        score = 0
+        numberofcorrects = 0
+
+        for i in range(5):
+
+            a = random.randint(1, 10)
+            b = random.randint(1, 10)
+
+            while True:
+
+                try:
+                    answer = int(input(f"{a} * {b} = "))
+                    break
+
+                except ValueError:
+                    print("Type only Numbers!")
+
+            if answer == a * b:
+                print("Correct!")
+                score += 25
+                numberofcorrects += 1
+
+            else:
+                print("🔴Wrong!🔴")
+
+        finalscore = score * ExpMultiplier
+        Score += finalscore
+
+        finalcurrency = score * CurrencyMultiplier
+        Currency += finalcurrency
+
+        SaveData()
+
+        print("Final Score:", numberofcorrects, "/ 5")
+        print("You Earned: " + str(finalscore) + " Rank")
+        print("You Earned: " + str(finalcurrency) + " Cash")
+
+        mathquizinput = input("Would You Like to Try again? (y/n): ").lower()
+
+        if mathquizinput == "y":
+            Multiplication()
+
+    def Division():
+        global Score, Currency
+        score = 0
+        numberofcorrects = 0
+        for i in range(5):
+            a = random.randint(1, 10)
+            b = random.randint(1, 10)
+            while True:
+
+                try:
+                    answer = int(input(f"{a} // {b} = "))
+                    break
+
+                except ValueError:
+                    print("Type only Numbers!")
+
+            if answer == a // b:
+                print("Correct!")
+                score += 25
+                numberofcorrects += 1
+
+            else:
+                print("🔴Wrong!🔴")
+
+        finalscore = score * ExpMultiplier
+        Score += finalscore
+
+        finalcurrency = score * CurrencyMultiplier
+        Currency += finalcurrency
+
+        SaveData()
+
+        print("Final Score:", numberofcorrects, "/ 5")
+        print("You Earned: " + str(finalscore) + " Rank")
+        print("You Earned: " + str(finalcurrency) + " Cash")
+
+        mathquizinput = input("Would You Like to Try again? (y/n): ").lower()
+
+        if mathquizinput == "y":
+            Division()
+
+    print("Math Quiz Game")
+
+    print("1. Addition")
+    print("2. Subtraction")
+    print("3. Multiplication")
+    print("4. Division")
+    print("5. Back")
+
+    while True:
+
+        mathquizinput = input("❔Your Choice: ")
+
+        if mathquizinput == "1":
+            addition()
+            break
+
+        elif mathquizinput == "2":
+            subtraction()
+            break
+
+        elif mathquizinput == "3":
+            Multiplication()
+            break
+
+        elif mathquizinput == "4":
+            Division()
+            break
+
+        elif mathquizinput == "5":
+            break
+
+        else:
+            print("🔴Invalid Input🔴")
+
+def number_guess():
+
+    global Score, Currency
+    global CurrencyMultiplier, ExpMultiplier
+
+    heading()
+    print("GUESS THE NUMBER")
+    heading()
+
+    secret_number = random.randint(1, 100)
+
+    attempts = 0
+    guess = 0
+
+    print("\nI have selected a number between 1 and 100.")
+    print("Try to guess my number!")
+
+    while guess != secret_number:
+
+        try:
+            guess = int(input("\nEnter your guess: "))
+
+        except ValueError:
+            print("Type only numbers!")
+            continue
+
+        attempts += 1
+
+        if guess < secret_number:
+            print("Too LOW! Try Higher!.")
+
+        elif guess > secret_number:
+            print("Too HIGH! Try Lower!.")
+
+        else:
+
+            ScoreReward = 100
+            CurrencyReward = 100
+
+            FinalRewardScore = max(0, ScoreReward - (attempts * 3))
+            FinalRewardCurrency = max(0, CurrencyReward - (attempts * 2))
+
+            FinalRewardScore = FinalRewardScore * ExpMultiplier
+            FinalRewardCurrency = FinalRewardCurrency * CurrencyMultiplier
+
+            Score += FinalRewardScore
+            Currency += FinalRewardCurrency
+
+            SaveData()
+
+            heading()
+
+            print("\nCongratulations! You guessed the number!")
+            print("The secret number was:", secret_number)
+            print("Number of attempts:", attempts)
+
+            print("You Earned: " + str(FinalRewardCurrency) + " Cash")
+            print("You Earned: " + str(FinalRewardScore) + " Score")
+
+            heading()
+
+            guessthenumberinput = input("Play Again? (y/n): ").lower()
+
+            if guessthenumberinput == "y":
+                number_guess()
+
+            else:
+                break
+
+def word_scramble():
+    global Score, Currency
+
+    words = [
+        "lion", "tiger", "elephant", "giraffe", "zebra", "monkey",
+    "gorilla", "penguin", "dolphin", "whale", "shark", "octopus",
+    "crocodile", "alligator", "turtle", "rabbit", "hamster", "squirrel",
+    "kangaroo", "koala", "panda", "wolf", "fox", "bear",
+    "deer", "horse", "donkey", "camel", "sheep", "goat",
+    "chicken", "eagle", "falcon", "parrot", "owl", "peacock",
+    "flamingo", "ostrich", "swan", "duck", "frog", "toad",
+    "snake", "lizard", "iguana", "chameleon", "butterfly", "dragonfly",
+    "mosquito", "beetle", "spider", "scorpion", "ant", "bee",
+    "lobster", "crab", "shrimp", "jellyfish", "seahorse", "starfish",
+    "cheetah", "leopard", "hyena", "rhinoceros", "hippopotamus",
+    "buffalo", "bison", "otter", "raccoon", "hedgehog", "porcupine",
+    "sloth", "meerkat", "armadillo", "platypus", "lemur", "badger"
+    ]
+
+    while True:
+
+        word = random.choice(words)
+        scrambled = ''.join(random.sample(word, len(word)))
+
+        # Avoid displaying the original word
+        while scrambled == word:
+            scrambled = ''.join(random.sample(word, len(word)))
+        heading()
+        print("Word Scramble")
+        print("Hint: Animals")
+        print("Unscramble this word: " + scrambled)
+        heading()
+        guess = input("Your answer: ").lower().strip()
+        heading()
+
+        if guess == word:
+            print("Correct!")
+
+            basescorerward = 50
+            basecashreward = 50
+
+            finalscore = basescorerward * ExpMultiplier
+            finalcash = basecashreward * CurrencyMultiplier
+
+            Score += finalscore
+            Currency += finalcash
+
+            print("You earned:", finalscore, "Score")
+            print("You earned:", finalcash, "GBucks")
+
+            SaveData()
+
+        else:
+            print("Wrong! The word was:", word)
+            print("No rewards earned.")
+
+        playagain = input("\nWould you like to play again? (y/n): ").lower().strip()
+
+        if playagain != "y":
+            print("\nThanks for playing Word Scramble!")
+            CheckGames()
+            break
+
+def Hangman():
+    global Score, Currency
+
+    words = ["gacha", "percentage", "pulls", "broke"]
+
+    secret_word = random.choice(words)
+    guessed_letters = set()
+    lives = 6 + ExtraLives
+
+    while lives > 0:
+        display = " ".join([
+            ch if ch in guessed_letters else "_"
+            for ch in secret_word
+        ])
+
+        print("\n=== Hangman ===")
+        print("Word:", display)
+        print("Lives left:", lives)
+
+        if "_" not in display:
+            print("\nYou win!")
+
+            basescorereward = 100
+            basecashreward = 100
+
+            finalscore = basescorereward * ExpMultiplier
+            finalcash = basecashreward * CurrencyMultiplier
+
+            Score += finalscore
+            Currency += finalcash
+
+            print("You earned:", finalscore, "Score")
+            print("You earned:", finalcash, "GBucks")
+
+            SaveData()
+            break
+
+        guess = input("Guess a letter: ").lower().strip()
+
+        if len(guess) != 1 or not guess.isalpha():
+            print("Please enter only one letter.")
+        elif guess in guessed_letters:
+            print("Already guessed that letter.")
+        elif guess in secret_word:
+            guessed_letters.add(guess)
+            print("Good guess!")
+        else:
+            guessed_letters.add(guess)
+            lives -= 1
+            print("Wrong guess!")
+
+    else:
+        print(f"\nGame over! The word was '{secret_word}'.")
+
+    playagain = input("\nWould you like to play again? (y/n): ").lower().strip()
+
+    if playagain == "y":
+        Hangman()
+    else:
+        print("Thanks for playing Hangman!")
+
+# ==========================================
+# Player vs AI Programs
+# ==========================================
+def rock_paper_scissors():
+    global Score, Currency
+
+    print("\n=== Rock Paper Scissors ===")
+
+    choices = ["rock", "paper", "scissors"]
+    lives = 3 + ExtraLives
+
+    total_wins = 0
+    total_score = 0
+    total_exp = 0
+    total_cash = 0
+
+    while lives > 0:
+        print("\nLives:", lives)
+        print("Total Wins:", total_wins)
+
+        player = input("🟢Choose rock, paper, or scissors: ").lower().strip()
+
+        if player not in choices:
+            print("🔴Invalid choice! Try again.🔴")
+            continue
+
+        computer = random.choice(choices)
+
+        print("🤖Computer chose:", computer)
+
+        if player == computer:
+            print("😐Draw!")
+
+        elif (player == "rock" and computer == "scissors") or \
+             (player == "paper" and computer == "rock") or \
+             (player == "scissors" and computer == "paper"):
+
+            print("\n🏆You win!")
+
+            total_wins += 1
+
+            basescore = 50
+            baseexp = 25
+            basecash = 25
+
+            finalscore = round(basescore * ExpMultiplier)
+            finalexp = round(baseexp * ExpMultiplier)
+            finalcash = round(basecash * CurrencyMultiplier)
+
+            Score += finalscore
+            Score += finalexp
+            Currency += finalcash
+
+            total_score += finalscore
+            total_exp += finalexp
+            total_cash += finalcash
+
+            print("\n=== Rewards ===")
+            print("Score earned:", finalscore)
+            print("🥇EXP earned:", finalexp)
+            print("💰GBucks earned:", finalcash)
+
+            SaveData()
+
+        else:
+            print("\n😭You lose!")
+            lives -= 1
+
+        print("\n=== Current Statistics ===")
+        print("Lives remaining:", lives)
+        print("Total Wins:", total_wins)
+        print("Total Score earned:", total_score)
+        print("🥇Total EXP earned:", total_exp)
+        print("💰Total GBucks earned:", total_cash)
+
+        if lives <= 0:
+            break
+
+        playagain = input("\nWould you like to keep playing? (yes/no): ").lower().strip()
+
+        if playagain != "yes":
+            break
+
+    print("\n=== GAME SUMMARY ===")
+    print("Total Wins:", total_wins)
+    print("Total Score earned:", total_score)
+    print("Total EXP earned:", total_exp)
+    print("Total GBucks earned:", total_cash)
+    print("Remaining Lives:", lives)
+    print("\nThanks for playing Rock Paper Scissors!")
+    SaveData()
+    Mainmenu()
+
+# ==========================================
+# RPG Games Programs
+# ==========================================
+
+def Walking_AroundGame():
+
+    global WalkingSimulatorisFinish
+    global Score, Currency
+
+    Beach = False
+    Lobby = False
+    Cave = False
+
+    actevent = True
+    spevent = False
+
+    Go = ""
+    notif = False
+    name = " "
+
+    player = ""
+    playerhp = 100
+    playeratk = 15
+
+    caveman_f = "🗿"
+    cavemanhp = 100
+    cavemanatk = 15
+    caveman_alive = True
+
+    hpbar = " "
+    hpbar1 = " "
+
+    inbattle = True
+
+    while True:
+
+        print(" ==Walking Around Game==")
+        print("1.Play")
+        print("2.Exit")
+
+        choice = input("Choose: ")
+
+        if choice == "1":
+
+            Go = True
+
+            print("\n-Sending you to the character selection-\n")
+            break
+
+        elif choice == "2":
+
+            print("Exiting the game")
+            return
+
+        else:
+            print("Invalid input")
+
+    if Go == True:
+
+        print("------------Character Selection------------\n")
+        print("     1.🐸        2.🤡         3.🐵")
+        print("     Frog        Clown        Monkey\n")
+
+        character = input("Choose a Character: ")
+
+        while True:
+
+            if character == "1":
+
+                name = "Frog"
+                print("\nyou have selected: 🐸 " + str(name))
+                print("\n---sending you to the lobby---")
+
+                player = "🐸"
+                Lobby = True
+                break
+
+            elif character == "2":
+
+                name = "Clown"
+                print("\nyou have selected: 🤡 " + str(name))
+                print("---sending you to the lobby---")
+
+                player = "🤡"
+                Lobby = True
+                break
+
+            elif character == "3":
+
+                name = "Monkey"
+                print("\nyou have selected: 🐵 " + str(name))
+                print("---sending you to the lobby---")
+
+                player = "🐵"
+                Lobby = True
+                break
+
+            else:
+
+                print("invalid")
+                character = input("Choose a Character: ")
+
+    while Lobby == True:
+
+        Beach = False
+        Lobby = True
+        Cave = False
+
+        print("\nPlayer location: Lobby(" + str(player) + ")     Beach(🔴)     Cave(🔴)")
+        print("--------Destinations--------        --------Settings--------")
+        print("1.Beach                             3.Tips")
+        print("2.Cave                              4.Exit")
+
+        userinput = input("where would you want to go: ")
+
+        if userinput == "2":
+
+            Cave = True
+            Lobby = False
+
+            print("\n---walking to the cave---")
+
+        elif userinput == "1":
+
+            Beach = True
+            Lobby = False
+
+            print("\n---walking to the beach---")
+
+        elif userinput == "3":
+
+            print("\n-----------------------------------------------------------------------------")
+
+            print(
+                "Tip: While going to Cave or Beach, there's a chance of activating\n"
+                "an event by choosing the choices no.1, try spamming it to see what happens\n"
+                "Note: onced the event is activated or missed it cannot be activated it again"
+            )
+
+            print("-----------------------------------------------------------------------------")
+
+        elif userinput == "4":
+
+            print("\n---Ending the program---")
+            break
+
+        else:
+
+            print("invalid please try again!")
+            continue
+
+        while Beach == True:
+
+            Beach = True
+            Lobby = False
+            Cave = False
+
+            print("\nPlayer location: Lobby(🔴)     Beach(" + str(player) + ")     Cave(🔴)")
+            print("1.stay for a while")
+            print("2.Back to the lobby")
+
+            userinput = input("where would you want to go: ")
+
+            if userinput == "2":
+
+                Lobby = True
+
+                print("\n---Going back to the lobby---")
+
+                Beach = False
+                spevent = False
+
+                if notif == True:
+
+                    print("\n---you've missed the event---")
+                    notif = False
+
+            elif userinput == "1":
+
+                Beach = True
+
+                if spevent == False:
+
+                    print("\n---enjoying the cold breeze---")
+
+                    if actevent == True:
+
+                        event = random.randint(1, 4)
+
+                        if event == 1:
+
+                            print("\n ✨✨Special event activated✨✨ ")
+
+                            notif = True
+                            actevent = False
+                            spevent = True
+
+                        else:
+
+                            print("   nothing happen🍃...")
+
+                else:
+
+                    print("\n~A random portal just appeared!~")
+
+                    Lobby = False
+                    Beach = False
+                    Cave = False
+
+                    while spevent == True:
+
+                        Lobby = False
+                        Beach = False
+                        Cave = False
+
+                        print("---warping to a new world---")
+
+                        print("\nPlayer location: Lobby(🔴)     Beach(🔴)     Cave(🔴)     Unknown(" + str(player) + ")")
+
+                        print("1.Explore the new world")
+                        print("2.Exit to the portal and leave the event")
+
+                        userinput = input("what would you do?: ")
+
+                        spevent = True
+                        actevent = False
+
+                        if userinput == "2":
+
+                            Beach = True
+                            spevent = False
+                            actevent = False
+
+                            print("\n---going back to the beach---")
+                            print(" and the portal disappeared!")
+
+                            notif = True
+
+                        elif userinput == "1":
+
+                            print("going deeper to the unknown")
+
+            else:
+
+                print("invalid please try again!")
+
+        while Cave == True:
+
+            Beach = False
+            Lobby = False
+            Cave = True
+
+            print("\nPlayer location: Lobby(🔴)     Beach(🔴)     Cave(" + str(player) + ")")
+            print("1.look around")
+            print("2.back to the lobby")
+
+            userinput = input("where would you want to go: ")
+
+            if userinput == "2":
+
+                Cave = False
+
+                print("\n---Going back to the lobby---")
+
+                Lobby = True
+
+            elif userinput == "1":
+
+                if caveman_alive == True:
+
+                    playerhp = 100
+                    cavemanhp = 100
+
+                    bosschance = random.randint(1, 4)
+
+                    if bosschance == 1:
+
+                        print("\n🔺WARNING! YOU'VE ENCOUNTER JOEY THE CAVEMAN🔺")
+                        print("                    🗿")
+                        print("            --Entering Combat--")
+
+                        while caveman_alive == True:
+
+                            if playerhp == 100:
+                                hpbar = "\nHP:🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩"
+                            elif playerhp <= 99:
+                                hpbar = "\nHP:🟩🟩🟩🟩🟩🟩🟩🟩🟩⬛"
+                            elif playerhp <= 89:
+                                hpbar = "\nHP:🟩🟩🟩🟩🟩🟩🟩🟩⬛⬛"
+                            elif playerhp <= 79:
+                                hpbar = "\nHP:🟩🟩🟩🟩🟩🟩🟩⬛⬛⬛"
+                            elif playerhp <= 69:
+                                hpbar = "\nHP:🟩🟩🟩🟩🟩🟩⬛⬛⬛⬛"
+                            elif playerhp <= 59:
+                                hpbar = "\nHP:🟨🟨🟨🟨🟨⬛⬛⬛⬛⬛"
+                            elif playerhp <= 49:
+                                hpbar = "\nHP:🟨🟨🟨🟨⬛⬛⬛⬛⬛⬛"
+                            elif playerhp <= 39:
+                                hpbar = "\nHP:🟧🟧🟧⬛⬛⬛⬛⬛⬛⬛"
+                            elif playerhp <= 29:
+                                hpbar = "\nHP🟧🟧⬛⬛⬛⬛⬛⬛⬛⬛"
+                            elif playerhp <= 19:
+                                hpbar = "\nHP:🟥⬛⬛⬛⬛⬛⬛⬛⬛⬛"
+                            elif playerhp <= 10:
+                                hpbar = "\nHP:🟥⬛⬛⬛⬛⬛⬛⬛⬛⬛"
+                            elif playerhp == 0:
+                                hpbar = "\nHP:⬛⬛⬛⬛⬛⬛⬛⬛⬛"
+
+                            if cavemanhp == 100:
+                                hpbar1 = "HP:🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩"
+                            elif cavemanhp <= 99:
+                                hpbar1 = "HP:🟩🟩🟩🟩🟩🟩🟩🟩🟩⬛"
+                            elif cavemanhp <= 89:
+                                hpbar1 = "HP:🟩🟩🟩🟩🟩🟩🟩⬛⬛⬛"
+                            elif cavemanhp <= 79:
+                                hpbar1 = "HP:🟩🟩🟩🟩🟩🟩⬛⬛⬛⬛"
+                            elif cavemanhp <= 69:
+                                hpbar1 = "HP:🟩🟩🟩🟩🟩🟩⬛⬛⬛⬛"
+                            elif cavemanhp <= 59:
+                                hpbar1 = "HP:🟨🟨🟨🟨🟨⬛⬛⬛⬛⬛"
+                            elif cavemanhp <= 49:
+                                hpbar1 = "HP:🟨🟨🟨🟨⬛⬛⬛⬛⬛⬛"
+                            elif cavemanhp <= 39:
+                                hpbar1 = "HP:🟧🟧🟧⬛⬛⬛⬛⬛⬛⬛"
+                            elif cavemanhp <= 29:
+                                hpbar1 = "HP🟧🟧⬛⬛⬛⬛⬛⬛⬛⬛"
+                            elif cavemanhp <= 19:
+                                hpbar1 = "HP:🟥⬛⬛⬛⬛⬛⬛⬛⬛⬛"
+                            elif cavemanhp <= 10:
+                                hpbar1 = "HP:🟥⬛⬛⬛⬛⬛⬛⬛⬛⬛"
+                            elif cavemanhp == 0:
+                                hpbar1 = "HP:⬛⬛⬛⬛⬛⬛⬛⬛⬛"
+
+                            print("-----------------------------------------------")
+
+                            print(
+                                str(hpbar) + str(playerhp) + "/100   "
+                                + str(hpbar1) + str(cavemanhp) + "/100"
+                            )
+
+                            print(str(name) + ":" + str(player) + "                Caveman: " + str(caveman_f))
+
+                            print("1. ⚔️ Attack the Caveman")
+                            print("2. 🩹 Heal")
+                            print("3. 🏃 Run")
+
+                            userdecision = input("❔Your Choice: ")
+
+                            print("-----------------------------------------------")
+
+                            if userdecision == "1":
+
+                                playerattack = random.randint(1, playeratk)
+                                cavemanhp -= playerattack
+
+                                print("\nYou've Dealth " + str(playerattack) + " To the Caveman😂")
+
+                                if cavemanhp > 0:
+
+                                    cavemanattack = random.randint(1, cavemanatk)
+                                    playerhp -= cavemanattack
+
+                                    print("You've Lose " + str(cavemanattack) + " Health😭\n")
+
+                            elif userdecision == "2":
+
+                                if playerhp < 100:
+
+                                    Healing = random.randint(1, 50)
+                                    playerhp += Healing
+
+                                    playerhp = min(playerhp, 100)
+
+                                    cavemanattack = random.randint(1, cavemanatk)
+                                    playerhp -= cavemanattack
+
+                                    print(
+                                        f"\nYou've Healed {Healing} 🩹 while losing {cavemanattack} HP"
+                                    )
+
+                                else:
+
+                                    cavemanattack = random.randint(1, cavemanatk)
+                                    playerhp -= cavemanattack
+
+                                    print("\nYou've reached your max HP of 100 you can't Heal more than that")
+
+                            elif userdecision == "3":
+
+                                runchance = random.randint(1, 2)
+
+                                if runchance == 1:
+
+                                    print("\n---😍You've Successfully Ran😍---")
+                                    print("🚧GOING OUT OF COMBAT🚧")
+
+                                    inbattle = False
+                                    break
+
+                                else:
+
+                                    cavemanattack = random.randint(1, cavemanatk)
+                                    playerhp -= cavemanattack
+
+                                    print("\nYou can't run right now😭 you lose " + str(cavemanattack) + " hp")
+
+                            if playerhp <= 0:
+
+                                print("\n---😭You Lose😭---")
+                                print("🚧GOING OUT OF COMBAT🚧")
+
+                                inbattle = False
+                                break
+
+                            if cavemanhp <= 0:
+
+                                print("\n🏆You Win! 🏆 Caveman will no longer bother you anymore🏆")
+                                print("YOU DEFEATED THE GAME YOU MAY NOW LEAVE")
+
+                                WalkingSimulatorisFinish = True
+
+                                SaveData()
+
+                                caveman_alive = False
+                                inbattle = False
+
+                                print("🚧GOING OUT OF COMBAT🚧")
+                                break
+
+                print("\n---Looking around the Cave---")
+
+                if caveman_alive == False:
+
+                    print("There's nothing to find here...\n Your already defeated the enemy")
+
+            else:
+
+                print("invalid please try again!")
+
+
+# ==========================================
+# RNG GAME Programs
+# ==========================================
+
+def KenVen_gambling():
+    global Currency, Score
+
+    print("Sup Playa?, Welcome to my Casino! IS GAMBLING TIME!")
+
+    while Currency > 0:
+        print(f"\nYour current GBucks: {Currency:.2f}")
+
+        try:
+            bet = float(input("Then Enter yo bet amount: "))
+        except ValueError:
+            print("🔴Invalid input! Please enter a number.🔴")
+            continue
+
+        if bet <= 0 or bet > Currency:
+            print("Nah Nah That Ain't Right. Enter a valid bet amount.")
+            continue
+
+        try:
+            auto_cash_out = float(input("Enter yo cash out multiplier (e.g., 2.0 for 2x): "))
+        except ValueError:
+            print("🔴Invalid input! Please enter a number.🔴")
+            continue
+
+        if auto_cash_out <= 1:
+            print("Enter a multiplier greater than 1.")
+            continue
+
+        print("Aight, We Rollin now...")
+
+        multiplier = 1.0
+
+        while True:
+            time.sleep(1)
+            multiplier += random.uniform(0.1, 1.0)
+
+            print(f"Current multiplier: {multiplier:.2f}x")
+
+            if random.random() < 0.1:
+                print("The House aint witchu now brotha!")
+                print(f"You lost your bet of {bet:.2f} GBucks.")
+
+                Currency -= bet
+                break
+
+            if multiplier >= auto_cash_out:
+                print(f"Auto cash out at {multiplier:.2f}x")
+
+                winnings = bet * multiplier * CurrencyMultiplier
+                Currency += winnings - bet
+
+                basexp = winnings * 0.5
+                finalexp = basexp * ExpMultiplier
+
+                Score += finalexp
+
+                print(f"You won {winnings:.2f} GBucks!")
+                print(f"You earned {finalexp:.2f} EXP!")
+
+                break
+
+        print(f"\nYour current GBucks: {Currency:.2f}")
+        print(f"Your current EXP: {Score:.2f}")
+
+        SaveData()
+
+        if Currency <= 0:
+            print("You are out of GBucks. Game over!")
+            break
+
+        play_again = input("Wanna test your luck again? (yes/no): ").strip().lower()
+
+        if play_again != "yes":
+            break
+
+    print("Thanks for playing, playa!")
+    SaveData()
+
+def Coin_Flip():
+    global Currency, Score
+
+    randomizer = ["Heads", "Tails"]
+    heading()
+    while True:
+        print("\n=== Coin Flip RNG ===")
+        print("Double Your Bet If You Win!")
+        print("Earn EXP if you win!")
+
+        try:
+            playerbet = int(input("Select the amount you wanna bet: "))
+        except ValueError:
+            print("🔴Invalid bet amount!🔴")
+            continue
+
+        if playerbet <= 0:
+            print("🔴Bet must be greater than 0!🔴")
+            continue
+
+        if Currency < playerbet * 2:
+            print("🔴You don't have enough GBucks to play!🔴")
+            print("🔴You need at least", playerbet * 2, "GBucks.🔴")
+            continue
+
+        playerheadsortails = input("Pick between HEADS or TAILS: ").capitalize()
+
+        if playerheadsortails not in randomizer:
+            print("Invalid choice! Pick Heads or Tails.")
+            continue
+
+        coinflip = random.choice(randomizer)
+
+        print("❓Coin landed on:", coinflip)
+
+        if playerheadsortails == coinflip:
+            cashreward = playerbet * 2
+            expreward = round(100 * ExpMultiplier * 2)
+
+            Currency += cashreward
+            Score += expreward
+
+            print("🤑You won!", cashreward, "GBucks!")
+            print("You earned", expreward, "EXP!")
+
+        else:
+            Currency -= playerbet * 2
+            print("😭You lost!", playerbet * 2, "GBucks!")
+
+        print("\n💰Your current GBucks:", Currency)
+        print("🥇Your current EXP:", round(Score))
+
+        SaveData()
+
+        playagain = input("\nWould you like to play again? (yes/no): ").lower().strip()
+
+        if playagain != "yes":
+            print("Returning to Main Menu...")
+            Mainmenu()
+            return
+# ==========================================
+# REGISTER / LOGIN
+# ==========================================
+
+def Register():
+
+    global isloggedin, username, password
+    global Currency, Bio, Score, Rank
+    global CurrencyMultiplier, ExpMultiplier, ExtraLives
+    global loginindex
+
+    while True:
+
+        print("Welcome To GBOX")
+
+        print("1. Register")
+        print("2. Login")
+        print("3. Exit")
+
+        userinput = input("❔Your Choice: ")
+
+        # REGISTER
+        if userinput == "1":
+
+            while True:
+
+                login = input("Enter your Username: ").strip()
+
+                if any(existing.lower() == login.lower() for existing in datastoreusername):
+
+                    print("🔴Username already taken! Choose another one.🔴")
+
+                elif len(login) >= 6:
+
+                    username = login
+                    break
+
+                else:
+
+                    print("🔴Username must have 6 or more letters🔴")
+
+            while True:
+
+                passw = input("Make a Password: ")
+
+                if len(passw) >= 6:
+
+                    password = passw
+
+                    heading()
+
+                    print("Confirm Your Account")
+                    print("Your Username: " + username)
+                    print("Your Password: " + password)
+
+                    heading()
+
+                    print("1. Confirm")
+                    print("2. Change")
+                    print("3. Return to Login Screen")
+
+                    heading()
+
+                    userinput1 = input("❔Your Choice: ")
+
+                    heading()
+
+                    if userinput1 == "1":
+
+                        # Create new account
+                        datastoreusername.append(username)
+                        datastorepassword.append(password)
+
+                        datastoreScore.append(0)
+                        datastoreCurrency.append(0)
+                        datastoreBio.append("Empty")
+
+                        datastoreExpMultiplier.append(1)
+                        datastoreCurrencyMultiplier.append(1)
+                        datastoreExtraLives.append(0)
+
+                        datastoreAchievements.append(False)
+
+                        # Load newly created account
+                        LoadAccount(len(datastoreusername) - 1)
+
+                        Mainmenu()
+                        break
+
+                    elif userinput1 == "2":
+
+                        username = ""
+                        password = ""
+                        break
+
+                    elif userinput1 == "3":
+
+                        username = ""
+                        password = ""
+                        break
+
+                else:
+
+                    print("🔴Password must have 6 characters!🔴")
+
+        # LOGIN
+        elif userinput == "2":
+
+            while not isloggedin:
+
+                if datastorepassword and datastoreusername:
+
+                    enteryourusername = input(
+                        "Enter your Username (type return to cancel): "
+                    )
+
+                    if enteryourusername.lower() == "return":
+                        break
+
+                    user_idx = next(
+                        (
+                            i for i, name in enumerate(datastoreusername)
+                            if name.lower() == enteryourusername.lower()
+                        ),
+                        -1
+                    )
+
+                    if user_idx != -1:
+
+                        userinput2 = ""
+
+                        while userinput2 != datastorepassword[user_idx]:
+
+                            userinput2 = input(
+                                enteryourusername
+                                + " - Put your account password (type return to cancel): "
+                            )
+
+                            if userinput2.lower() == "return":
+                                break
+
+                            elif datastorepassword[user_idx] == userinput2:
+
+                                print("Correct Credentials!")
+
+                                LoadAccount(user_idx)
+
+                                Mainmenu()
+                                break
+
+                            else:
+
+                                print("🔴Incorrect Password🔴")
+
+                    else:
+
+                        print("🔴Username not found!🔴")
+
+                else:
+
+                    print("🔴No Account Saved! REGISTER FIRST🔴")
+                    break
+
+        elif userinput == "3":
+
+            print("Goodbye")
+            break
+
+
+# ==========================================
+# HEADINGS
+# ==========================================
+
+def heading():
+    print("⚪" + "=" * 60 + "⚪")
+
+
+def heading2():
+    print("🔵" + "=" * 60 + "🔵")
+
+
+def heading3():
+    print("#" * 60)
+
+
+# ==========================================
+# START PROGRAM
+# ==========================================
+
+Register()
